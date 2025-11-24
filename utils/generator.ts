@@ -1,4 +1,3 @@
-
 import { Arrow, Direction, Point } from '../types';
 import { DIR_OFFSETS, getOppositeDir, DIRECTIONS, COLORS } from '../constants';
 
@@ -139,6 +138,21 @@ export const generateLevel = (level: number): { arrows: Arrow[], rows: number, c
     if (!bestSnake || bestSnake.len < 2) continue; // Skip if we couldn't make anything decent
 
     const finalSegments = bestSnake.segments;
+
+    // Check if the snake is immediately blocked by itself
+    // The head is at finalSegments[0], and it moves in 'exitDir'
+    const nextHead = {
+      r: head.r + DIR_OFFSETS[exitDir].r,
+      c: head.c + DIR_OFFSETS[exitDir].c
+    };
+
+    // We check if nextHead collides with any body segment EXCEPT the tail (which moves away)
+    // If the snake is length 2, bodyPartsToCheck is just [head], which nextHead can't be.
+    // If length > 2, we check segments[0] to segments[length-2].
+    const bodyPartsToCheck = finalSegments.slice(0, -1);
+    if (bodyPartsToCheck.some(p => p.r === nextHead.r && p.c === nextHead.c)) {
+      continue; // Immediate self-collision, skip this snake
+    }
 
     // Double check overlap with existing arrows (head-to-head collision check)
     let blocksExisting = false;
