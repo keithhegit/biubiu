@@ -146,11 +146,9 @@ export const generateLevel = (level: number): { arrows: Arrow[], rows: number, c
       c: head.c + DIR_OFFSETS[exitDir].c
     };
 
-    // We check if nextHead collides with any body segment EXCEPT the tail (which moves away)
-    // If the snake is length 2, bodyPartsToCheck is just [head], which nextHead can't be.
-    // If length > 2, we check segments[0] to segments[length-2].
-    const bodyPartsToCheck = finalSegments.slice(0, -1);
-    if (bodyPartsToCheck.some(p => p.r === nextHead.r && p.c === nextHead.c)) {
+    // We check if nextHead collides with ANY body segment (including tail)
+    // This prevents "chasing tail" configurations which can be confusing or visually look like a dead end.
+    if (finalSegments.some(p => p.r === nextHead.r && p.c === nextHead.c)) {
       continue; // Immediate self-collision, skip this snake
     }
 
