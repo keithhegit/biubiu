@@ -1,12 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { GameBoard } from './components/GameBoard';
 import { ZoomTutorial } from './components/ZoomTutorial';
-import React, { useEffect, useState } from 'react';
-import { GameBoard } from './components/GameBoard';
-import { ZoomTutorial } from './components/ZoomTutorial';
-import React, { useEffect, useState } from 'react';
-import { GameBoard } from './components/GameBoard';
-import { ZoomTutorial } from './components/ZoomTutorial';
 import { useGameStore } from './store/useGameStore';
 import { playBGM, pauseBGM, toggleBGM } from './utils/bgm';
 import { Music, Music2 } from 'lucide-react';
@@ -95,8 +89,8 @@ const App: React.FC = () => {
                       key={lvl}
                       onClick={() => handleLevelSelect(lvl)}
                       className={`h-8 rounded-md text-xs font-bold transition-colors ${lvl === level
-                          ? 'bg-blue-600 text-white'
-                          : 'bg-slate-50 hover:bg-slate-100 text-slate-600'
+                        ? 'bg-blue-600 text-white'
+                        : 'bg-slate-50 hover:bg-slate-100 text-slate-600'
                         }`}
                     >
                       {lvl}

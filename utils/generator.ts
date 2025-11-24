@@ -1,23 +1,3 @@
-import { Arrow, Direction, Point } from '../types';
-import { DIR_OFFSETS, getOppositeDir, DIRECTIONS, COLORS } from '../constants';
-
-// Helper to check bounds
-const isValidPos = (p: Point, rows: number, cols: number) => {
-  return p.r >= 0 && p.r < rows && p.c >= 0 && p.c < cols;
-};
-
-import { Arrow, Direction, Point } from '../types';
-import { DIR_OFFSETS, getOppositeDir, DIRECTIONS, COLORS } from '../constants';
-
-// Helper to check bounds
-const isValidPos = (p: Point, rows: number, cols: number) => {
-  return p.r >= 0 && p.r < rows && p.c >= 0 && p.c < cols;
-};
-
-// Helper to check if a point is occupied by any arrow in the Set
-const isOccupied = (p: Point, occupied: Set<string>) => {
-  return occupied.has(`${p.r},${p.c}`);
-};
 
 export const generateLevel = (level: number): { arrows: Arrow[], rows: number, cols: number } => {
   // Difficulty Shifting: Level 2 → Old Level 10, Level 3 → 11, etc.
