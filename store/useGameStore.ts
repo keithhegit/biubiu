@@ -181,14 +181,18 @@ function checkCollision(targetArrow: Arrow, allArrows: Arrow[], rows: number, co
             return false; // Not blocked, path is clear to edge
         }
 
-        // Check collision with other arrows
+        // Check collision with other arrows (and self)
         for (const other of allArrows) {
-            if (other.id === targetArrow.id) continue; // Skip self
             if (other.state === 'moving') continue; // Moving arrows don't block
 
-            for (const seg of other.segments) {
+            // For self-collision, we ignore the LAST segment because it will move forward
+            // For others, we check all segments
+            const isSelf = other.id === targetArrow.id;
+            const segmentsToCheck = isSelf ? other.segments.slice(0, -1) : other.segments;
+
+            for (const seg of segmentsToCheck) {
                 if (seg.r === currentPos.r && seg.c === currentPos.c) {
-                    return true; // Blocked by this segment
+                    return true; // Blocked
                 }
             }
         }
