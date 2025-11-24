@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { GameBoard } from './components/GameBoard';
 import { ZoomTutorial } from './components/ZoomTutorial';
+import React, { useEffect, useState } from 'react';
+import { GameBoard } from './components/GameBoard';
+import { ZoomTutorial } from './components/ZoomTutorial';
+import React, { useEffect, useState } from 'react';
+import { GameBoard } from './components/GameBoard';
+import { ZoomTutorial } from './components/ZoomTutorial';
 import { useGameStore } from './store/useGameStore';
 import { playBGM, pauseBGM, toggleBGM } from './utils/bgm';
 import { Music, Music2 } from 'lucide-react';
@@ -10,10 +16,22 @@ const App: React.FC = () => {
   const [bgmPlaying, setBGMPlaying] = useState(false);
   const [showLevelSelector, setShowLevelSelector] = useState(false);
 
-  // Auto-play BGM immediately
+  // Global one-time click listener to unlock audio
   useEffect(() => {
-    playBGM();
-    setBGMPlaying(true);
+    const unlockAudio = () => {
+      playBGM();
+      setBGMPlaying(true);
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchstart', unlockAudio);
+    };
+
+    document.addEventListener('click', unlockAudio);
+    document.addEventListener('touchstart', unlockAudio);
+
+    return () => {
+      document.removeEventListener('click', unlockAudio);
+      document.removeEventListener('touchstart', unlockAudio);
+    };
   }, []);
 
   // Pause BGM on game over/win
@@ -21,7 +39,8 @@ const App: React.FC = () => {
     if (status !== 'playing') {
       pauseBGM();
       setBGMPlaying(false);
-    } else if (!bgmPlaying) {
+    } else if (!bgmPlaying && status === 'playing') {
+      // Resume if it was playing
       playBGM();
       setBGMPlaying(true);
     }
@@ -40,57 +59,44 @@ const App: React.FC = () => {
   return (
     <div className="flex flex-col h-screen w-screen overflow-hidden bg-slate-50">
       {/* Header */}
-      <header className="flex-none h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shadow-sm z-20">
-        <h1 className="text-xl font-bold text-slate-800 flex items-center gap-2">
-          <span>🎯</span> BiuBiu
-        </h1>
-
-        <div className="flex items-center gap-6 text-sm font-medium text-slate-600">
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400">LEVEL</span>
-            <span className="text-lg text-slate-900">{level}</span>
+      <header className="flex-none h-14 bg-white border-b border-slate-200 flex items-center justify-between px-3 shadow-sm z-20">
+        {/* Left: Logo & Level */}
+        <div className="flex items-center gap-2 min-w-0">
+          <h1 className="text-lg font-bold text-slate-800 hidden sm:block">BiuBiu</h1>
+          <div className="flex items-center gap-1 bg-slate-100 px-2 py-1 rounded-lg shrink-0">
+            <span className="text-xs text-slate-400 font-bold">LVL</span>
+            <span className="text-base font-bold text-slate-900">{level}</span>
           </div>
+        </div>
 
-          <div className="flex items-center gap-1">
+        {/* Right: Controls */}
+        <div className="flex items-center gap-2 sm:gap-4 shrink-0">
+          {/* Hearts */}
+          <div className="flex gap-0.5">
             {Array.from({ length: 3 }).map((_, i) => (
-              <span key={i} className={`text-xl ${i < hp ? 'text-red-500' : 'text-slate-200'}`}>
-                ♥
-              </span>
+              <span key={i} className={`text-lg ${i < hp ? 'text-red-500' : 'text-slate-200'}`}>♥</span>
             ))}
           </div>
-
-          <div className="flex items-center gap-2">
-            <span className="text-slate-400">SCORE</span>
-            <span className="text-lg text-slate-900">{score}</span>
-          </div>
-
-          {/* BGM Toggle */}
-          <button
-            onClick={handleBGMToggle}
-            className="p-2 hover:bg-slate-100 rounded-lg transition-colors"
-            title={bgmPlaying ? "Mute BGM" : "Play BGM"}
-          >
-            {bgmPlaying ? <Music2 size={20} className="text-blue-600" /> : <Music size={20} className="text-slate-400" />}
-          </button>
 
           {/* Level Selector */}
           <div className="relative">
             <button
               onClick={() => setShowLevelSelector(!showLevelSelector)}
-              className="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors text-sm font-semibold"
+              className="px-2 py-1.5 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors text-xs font-bold flex items-center gap-1 whitespace-nowrap"
             >
-              选关 ▼
+              <span>Map</span>
+              <span className="text-[10px]">▼</span>
             </button>
             {showLevelSelector && (
-              <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-2xl border border-slate-200 p-4 max-h-80 overflow-y-auto">
-                <div className="grid grid-cols-5 gap-2">
+              <div className="absolute right-0 top-full mt-2 w-64 bg-white rounded-xl shadow-2xl border border-slate-200 p-2 max-h-[60vh] overflow-y-auto z-50">
+                <div className="grid grid-cols-5 gap-1">
                   {Array.from({ length: 50 }, (_, i) => i + 1).map(lvl => (
                     <button
                       key={lvl}
                       onClick={() => handleLevelSelect(lvl)}
-                      className={`px-3 py-2 rounded-lg text-sm font-semibold transition-colors ${lvl === level
+                      className={`h-8 rounded-md text-xs font-bold transition-colors ${lvl === level
                           ? 'bg-blue-600 text-white'
-                          : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                          : 'bg-slate-50 hover:bg-slate-100 text-slate-600'
                         }`}
                     >
                       {lvl}
@@ -100,6 +106,14 @@ const App: React.FC = () => {
               </div>
             )}
           </div>
+
+          {/* BGM Toggle */}
+          <button
+            onClick={handleBGMToggle}
+            className="p-2 hover:bg-slate-100 rounded-full transition-colors"
+          >
+            {bgmPlaying ? <Music2 size={18} className="text-blue-600" /> : <Music size={18} className="text-slate-400" />}
+          </button>
         </div>
       </header>
 
